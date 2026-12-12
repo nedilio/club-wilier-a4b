@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { A4B_ISO, A4B_LOGO } from "@/components/branding/brand-paths";
 
 export const alt = "Club All4Bikers – Tu tarjeta de socio digital";
 
@@ -11,75 +10,36 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default async function Image() {
-  const a4bLogoData = await readFile(
-    join(process.cwd(), "public/All4Bikers_Logo.png"),
-  );
+const LOGO_WIDTH = 920;
 
-  const a4bLogoSrc = `data:image/png;base64,${a4bLogoData.toString("base64")}`;
-
+// Solo logotipo e isotipo: el título ya acompaña a la imagen al compartir, y
+// ImageResponse no tiene Montserrat, la única tipografía que admite el manual.
+export default function Image() {
   return new ImageResponse(
     <div
       style={{
-        background:
-          "linear-gradient(135deg, #121c2b 0%, #1e2f42 50%, #121c2b 100%)",
+        background: "#90b083",
         width: "100%",
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "48px",
+        justifyContent: "space-between",
+        padding: "100px",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
+      <svg width="150" height="150" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="50" fill="#000" />
+        <path d={A4B_ISO.shape} fill="#fff" />
+        <path d={A4B_ISO.cutout} fill="#000" />
+      </svg>
+      <svg
+        width={LOGO_WIDTH}
+        height={(LOGO_WIDTH * A4B_LOGO.height) / A4B_LOGO.width}
+        viewBox={`0 0 ${A4B_LOGO.width} ${A4B_LOGO.height}`}
       >
-        <img
-          src={a4bLogoSrc}
-          alt="All4Bikers"
-          width={220}
-          height={132}
-          style={{ objectFit: "contain" }}
-        />
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "12px",
-        }}
-      >
-        <span
-          style={{
-            fontSize: "72px",
-            fontWeight: 700,
-            color: "#ffffff",
-            letterSpacing: "-1px",
-            lineHeight: 1,
-          }}
-        >
-          CLUB ALL4BIKERS
-        </span>
-        <span
-          style={{
-            fontSize: "28px",
-            color: "rgba(255,255,255,0.5)",
-            letterSpacing: "4px",
-          }}
-        >
-          TU TARJETA DE SOCIO DIGITAL
-        </span>
-      </div>
+        <path d={A4B_LOGO.path} fill="#000" />
+      </svg>
     </div>,
-    {
-      ...size,
-    },
+    size,
   );
 }
