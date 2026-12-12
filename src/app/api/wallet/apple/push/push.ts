@@ -1,4 +1,5 @@
 import { db, schema } from "@/db";
+import { canSendApplePush } from "@/lib/env";
 import apn from "apn";
 import { z } from "zod";
 
@@ -21,7 +22,8 @@ type PushBodyErrors = z.inferFlattenedErrors<typeof bodySchema>;
 export type ApplePushResult =
   | {
       success: true;
-      environment: "production" | "sandbox";
+      /** `simulated`: se guardó el mensaje sin contactar a Apple. */
+      environment: "production" | "sandbox" | "simulated";
       sentCount: number;
     }
   | {
@@ -89,6 +91,8 @@ function buildPassUpdateNotification(topic: string) {
  * lanza error: los fallos solo se registran en el log.
  */
 export async function sendPassUpdatePush(rut: string): Promise<void> {
+  if (!canSendApplePush()) return;
+
   const config = getPushConfig();
   if (!config) return;
 
@@ -123,6 +127,33 @@ export async function sendPassUpdatePush(rut: string): Promise<void> {
   }
 }
 
+/** Guarda el mensaje como un envío real, pero no contacta a Apple. */
+async function simulatePushNotification(
+  message: string,
+): Promise<ApplePushResult> {
+  try {
+    await db.insert(schema.notifications).values({ message });
+    const registrations = await db.query.walletRegistrations.findMany({
+      columns: { pushToken: true },
+      where: (walletRegistrations, { eq }) =>
+        eq(walletRegistrations.platform, "APPLE"),
+    });
+
+    return {
+      success: true,
+      environment: "simulated",
+      sentCount: registrations.length,
+    };
+  } catch (error) {
+    console.error("Error simulando notificaciones push:", error);
+    return {
+      success: false,
+      error: "Error enviando notificaciones push",
+      status: 500,
+    };
+  }
+}
+
 export async function sendAppleWalletPushNotification(
   body: unknown,
 ): Promise<ApplePushResult> {
@@ -135,6 +166,10 @@ export async function sendAppleWalletPushNotification(
       details: parsedBody.error.flatten(),
       status: 400,
     };
+  }
+
+  if (!canSendApplePush()) {
+    return simulatePushNotification(parsedBody.data.message);
   }
 
   const config = getPushConfig();

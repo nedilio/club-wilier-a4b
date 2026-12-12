@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { isPreview } from "@/lib/env";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -62,7 +63,7 @@ export async function sendOtpEmail({
   await resend.emails.send({
     from: FROM_EMAIL,
     to,
-    subject: "Tu código de acceso - Club All4bikers",
+    subject: `${isPreview() ? "[Preview] " : ""}Tu código de acceso - Club All4bikers`,
     text,
     html,
   });

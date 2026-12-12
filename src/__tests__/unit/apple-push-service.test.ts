@@ -22,6 +22,7 @@ import { sendAppleWalletPushNotification, sendPassUpdatePush } from "@/app/api/w
 describe("Apple push service", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("APPLE_P8_CONTENTS", "test-key");
     vi.stubEnv("APPLE_PUSH_KEY_ID", "KEY123");
     vi.stubEnv("APPLE_TEAM_IDENTIFIER", "TEAM123");
@@ -49,6 +50,16 @@ describe("Apple push service", () => {
     expect(mocks.shutdown).toHaveBeenCalledOnce();
   });
 
+  it.each(["preview", undefined])("records the message without contacting Apple when VERCEL_ENV is %s", async (environment) => {
+    vi.stubEnv("VERCEL_ENV", environment);
+    expect(await sendAppleWalletPushNotification({ message: "Hola" })).toEqual({
+      success: true, environment: "simulated", sentCount: 1,
+    });
+    expect(mocks.values).toHaveBeenCalledWith({ message: "Hola" });
+    expect(mocks.provider).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
   it("returns the current environment mismatch hint and closes the provider", async () => {
     mocks.send.mockResolvedValue({ sent: [], failed: [{ response: { reason: "BadEnvironmentKeyInToken" } }] });
     expect(await sendAppleWalletPushNotification({ message: "Hola" })).toMatchObject({
@@ -62,6 +73,7 @@ describe("Apple push service", () => {
 describe("sendPassUpdatePush", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("APPLE_P8_CONTENTS", "test-key");
     vi.stubEnv("APPLE_PUSH_KEY_ID", "KEY123");
     vi.stubEnv("APPLE_TEAM_IDENTIFIER", "TEAM123");
@@ -77,6 +89,13 @@ describe("sendPassUpdatePush", () => {
     expect(mocks.send).toHaveBeenCalledWith(expect.anything(), "user-token");
     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.shutdown).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing outside production", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    await sendPassUpdatePush("12345678k");
+    expect(mocks.devices).not.toHaveBeenCalled();
+    expect(mocks.provider).not.toHaveBeenCalled();
   });
 
   it("does not open an APNs provider when the user has no devices", async () => {
