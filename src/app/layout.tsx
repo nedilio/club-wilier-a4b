@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { getAppUrl } from "@/lib/env";
 import { AppBackground } from "@/components/layout/app-background";
 
 const montserrat = Montserrat({
@@ -14,9 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  ),
+  metadataBase: new URL(getAppUrl()),
   title: {
     template: "%s | Club All4Bikers",
     default: "Club All4Bikers",

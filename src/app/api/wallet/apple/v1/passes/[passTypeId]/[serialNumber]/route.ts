@@ -57,11 +57,14 @@ export async function GET(
   const lastModified = new Date(
     Math.max(message?.createdAt.getTime() ?? 0, user.updatedAt.getTime()),
   );
+  // Las fechas HTTP no llevan milisegundos: sin esto nunca coincidirían con el
+  // If-Modified-Since que devuelve el dispositivo.
+  lastModified.setUTCMilliseconds(0);
   const ifModifiedSince = req.headers.get("if-modified-since");
   if (ifModifiedSince) {
     const lastModifiedDate = new Date(ifModifiedSince);
     if (lastModifiedDate >= lastModified) {
-      return NextResponse.json({ error: "Not modified" }, { status: 304 });
+      return new NextResponse(null, { status: 304 });
     }
   }
 

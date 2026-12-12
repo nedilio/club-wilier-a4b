@@ -1,6 +1,7 @@
 import { PKPass } from "passkit-generator";
 import { maskRut } from "@/lib/auth/rut";
 import { A4B_ISO_LOGO_ASSET_PATH } from "@/lib/brand";
+import { getAppUrl, isPreview } from "@/lib/env";
 import { getImageBuffer } from "../server-utils";
 
 export interface ApplePassUser {
@@ -20,6 +21,11 @@ export interface AppleCerts {
   passTypeId: string;
   teamIdentifier: string;
 }
+
+export type ApplePassIdentifiers = Pick<
+  AppleCerts,
+  "passTypeId" | "teamIdentifier"
+>;
 
 export interface PassBackground {
   /** Ruta relativa a `public/`. Si se omite, el pase usa solo `backgroundColor`. */
@@ -52,21 +58,19 @@ export function getPassBackground(membershipName: string | null): PassBackground
   return MEMBERSHIP_BACKGROUNDS[membershipName] ?? DEFAULT_PASS_BACKGROUND;
 }
 
+/** Logo del pase, relativo a `public/`. */
+export const PASS_LOGO_ASSET_PATH = "All4Bikers_Logo.png";
+
 function requiresPassphrase(signerKey: Buffer) {
   return signerKey.toString("utf-8").includes("BEGIN ENCRYPTED PRIVATE KEY");
 }
 
-export function generateApplePass(
+/** Arma el pase sin firmarlo. Lo usan el pase real y el simulador local. */
+export function buildApplePass(
   user: ApplePassUser,
-  certs: AppleCerts,
+  { passTypeId, teamIdentifier }: ApplePassIdentifiers,
   newMessage?: string,
-): Buffer {
-  if (requiresPassphrase(certs.signerKey) && !certs.signerKeyPassphrase) {
-    throw new Error(
-      "Apple private key is encrypted. Configure APPLE_PRIVATE_KEY_PASSPHRASE.",
-    );
-  }
-
+): PKPass {
   if (!user.qrToken) {
     throw new Error("User does not have a QR token.");
   }
@@ -77,8 +81,8 @@ export function generateApplePass(
     "icon.png": getImageBuffer(A4B_ISO_LOGO_ASSET_PATH),
     "icon@2x.png": getImageBuffer(A4B_ISO_LOGO_ASSET_PATH),
     "icon@3x.png": getImageBuffer(A4B_ISO_LOGO_ASSET_PATH),
-    "logo.png": getImageBuffer("All4Bikers_Logo.png"),
-    "logo@2x.png": getImageBuffer("All4Bikers_Logo.png"),
+    "logo.png": getImageBuffer(PASS_LOGO_ASSET_PATH),
+    "logo@2x.png": getImageBuffer(PASS_LOGO_ASSET_PATH),
   };
   if (background.image) {
     const backgroundBuffer = getImageBuffer(background.image);
@@ -86,28 +90,29 @@ export function generateApplePass(
     files["background@2x.png"] = backgroundBuffer;
   }
 
-  const pass = new PKPass(
-    files,
-    {
-      wwdr: certs.wwdr,
-      signerCert: certs.signerCert,
-      signerKey: certs.signerKey,
-      signerKeyPassphrase: certs.signerKeyPassphrase,
-    },
-    {
-      authenticationToken: user.qrToken!,
-      passTypeIdentifier: certs.passTypeId,
-      teamIdentifier: certs.teamIdentifier,
-      serialNumber: user.rut,
-      organizationName: "Club All4Bikers",
-      description: "Tarjeta de Socio Club All4Bikers",
-      webServiceURL: `${process.env.NEXT_PUBLIC_APP_URL}/api/wallet/apple`,
-      backgroundColor: background.backgroundColor,
-      foregroundColor: "rgb(255, 255, 255)",
-      labelColor: "rgb(150, 160, 180)",
-      sharingProhibited: true,
-    },
-  );
+  const appUrl = getAppUrl();
+  // Wallet identifica un pase por tipo + serie. En preview la serie es distinta
+  // para no reemplazar el pase real del teléfono, y sin servicio web porque
+  // Apple no puede entrar a un preview protegido.
+  const environmentProps = isPreview()
+    ? { serialNumber: `preview-${user.rut}`, logoText: "PREVIEW" }
+    : {
+        serialNumber: user.rut,
+        authenticationToken: user.qrToken,
+        webServiceURL: `${appUrl}/api/wallet/apple`,
+      };
+
+  const pass = new PKPass(files, undefined, {
+    ...environmentProps,
+    passTypeIdentifier: passTypeId,
+    teamIdentifier,
+    organizationName: "Club All4Bikers",
+    description: "Tarjeta de Socio Club All4Bikers",
+    backgroundColor: background.backgroundColor,
+    foregroundColor: "rgb(255, 255, 255)",
+    labelColor: "rgb(150, 160, 180)",
+    sharingProhibited: true,
+  });
 
   pass.type = "eventTicket";
 
@@ -154,14 +159,34 @@ export function generateApplePass(
     changeMessage: "All4Bikers: %@",
   });
 
-  if (user.qrToken) {
-    pass.setBarcodes({
-      format: "PKBarcodeFormatQR",
-      message: `${process.env.NEXT_PUBLIC_APP_URL}/api/verify/${user.qrToken}`,
-      messageEncoding: "iso-8859-1",
-      altText: "All4bikers",
-    });
+  pass.setBarcodes({
+    format: "PKBarcodeFormatQR",
+    message: `${appUrl}/api/verify/${user.qrToken}`,
+    messageEncoding: "iso-8859-1",
+    altText: "All4bikers",
+  });
+
+  return pass;
+}
+
+export function generateApplePass(
+  user: ApplePassUser,
+  certs: AppleCerts,
+  newMessage?: string,
+): Buffer {
+  if (requiresPassphrase(certs.signerKey) && !certs.signerKeyPassphrase) {
+    throw new Error(
+      "Apple private key is encrypted. Configure APPLE_PRIVATE_KEY_PASSPHRASE.",
+    );
   }
+
+  const pass = buildApplePass(user, certs, newMessage);
+  pass.certificates = {
+    wwdr: certs.wwdr,
+    signerCert: certs.signerCert,
+    signerKey: certs.signerKey,
+    signerKeyPassphrase: certs.signerKeyPassphrase,
+  };
 
   return pass.getAsBuffer();
 }
