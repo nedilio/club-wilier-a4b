@@ -42,15 +42,20 @@ export function PassPreview({ pass, membershipName }: PassPreviewProps) {
       <section aria-label="Frente" className="w-80">
         <h2 className="mb-2 text-sm font-semibold">Frente</h2>
         <div
-          className="relative flex aspect-[9/11] flex-col overflow-hidden rounded-2xl bg-cover bg-center p-4 shadow-xl"
+          className="relative flex aspect-[9/11] flex-col isolate overflow-hidden rounded-2xl p-4 shadow-xl"
           style={{
             backgroundColor: props.backgroundColor,
-            backgroundImage: background.image
-              ? `url("/${background.image}")`
-              : undefined,
             color: props.foregroundColor,
           }}
         >
+          {/* iOS desenfoca siempre el fondo de un eventTicket. */}
+          {background.image ? (
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-cover bg-center blur-[6px]"
+              style={{ backgroundImage: `url("/${background.image}")` }}
+            />
+          ) : null}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- es el mismo archivo que va dentro del pase */}
