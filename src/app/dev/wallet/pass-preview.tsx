@@ -16,7 +16,7 @@ function Qr({ value }: { value: string }) {
       viewBox={`0 0 ${size} ${size}`}
       role="img"
       aria-label="Código QR del pase"
-      className="size-40"
+      className="size-32"
       shapeRendering="crispEdges"
     >
       <rect width={size} height={size} fill="#fff" />
@@ -42,7 +42,7 @@ export function PassPreview({ pass, membershipName }: PassPreviewProps) {
       <section aria-label="Frente" className="w-80">
         <h2 className="mb-2 text-sm font-semibold">Frente</h2>
         <div
-          className="relative flex aspect-[9/11] flex-col isolate overflow-hidden rounded-2xl p-4 shadow-xl"
+          className="relative flex aspect-[18/25] flex-col isolate overflow-hidden rounded-2xl p-4 shadow-xl"
           style={{
             backgroundColor: props.backgroundColor,
             color: props.foregroundColor,
