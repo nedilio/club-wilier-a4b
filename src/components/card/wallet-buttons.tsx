@@ -54,7 +54,7 @@ export function WalletButtons() {
               className="h-12 w-auto"
             />
           </div>
-          <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs text-white/70">
+          <span className="text-xs text-muted-foreground">
             En construcción
           </span>
         </div>
