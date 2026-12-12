@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Montserrat, Geist_Mono } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { getAppUrl } from "@/lib/env";
-import { AppBackground } from "@/components/layout/app-background";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat-sans",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  // Únicos pesos del manual de marca: Medium y ExtraBold
+  weight: ["500", "800"],
 });
 
 export const metadata: Metadata = {
@@ -41,9 +37,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${montserrat.variable} ${geistMono.variable}`}>
-      <body className="relative min-h-full flex flex-col antialiased bg-[#05070b] text-white">
-        <AppBackground />
+    <html lang="es" className={montserrat.variable}>
+      <body className="relative min-h-full flex flex-col antialiased">
         {children}
       </body>
     </html>

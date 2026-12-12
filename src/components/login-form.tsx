@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { A4bIsoLogo } from "@/components/branding/a4b-iso-logo";
 import { Loader2Icon } from "lucide-react";
 
 export function LoginForm({
@@ -106,23 +105,20 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-8", className)} {...props}>
-      <div className="flex flex-col items-center text-center gap-3">
-        <A4bIsoLogo size="xs" />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            CLUB All4Bikers
-          </h1>
-          <p className="text-sm text-white/70">Exclusivo para socios</p>
-        </div>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl leading-tight font-extrabold sm:text-4xl">
+          Club All4Bikers
+        </h1>
+        <p className="text-base text-muted-foreground">Exclusivo para socios</p>
       </div>
 
       {step === "credentials" ? (
         <form
           key="credentials"
           onSubmit={handleRequestOtp}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
         >
-          <div className="space-y-2">
+          <div className="flex flex-col gap-3">
             <input
               type="email"
               aria-label="Correo electrónico"
@@ -142,27 +138,31 @@ export function LoginForm({
               onChange={(e) => handleRutChange(e.target.value)}
               maxLength={12}
               required
-              className={fieldClass}
+              className={cn(fieldClass, "tabular-nums")}
             />
           </div>
 
-          {error && <p className="text-sm text-red-300 text-center">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
-          <button type="submit" disabled={loading} className={submitClass}>
+          <Button type="submit" size="block" disabled={loading}>
             {loading ? (
               <Loader2Icon className="size-5 animate-spin" />
             ) : (
               "Solicitar código"
             )}
-          </button>
+          </Button>
 
-          <p className="text-xs text-center text-white/50">
+          <p className="text-xs leading-5 text-muted-foreground">
             Al hacer clic en continuar, aceptas nuestros{" "}
-            <a href="#" className="text-white/70 hover:text-white underline">
+            <a href="#" className={linkClass}>
               Términos de servicio
             </a>{" "}
             y{" "}
-            <a href="#" className="text-white/70 hover:text-white underline">
+            <a href="#" className={linkClass}>
               Política de privacidad
             </a>
             .
@@ -172,12 +172,12 @@ export function LoginForm({
         <form
           key="otp"
           onSubmit={handleVerifyOtp}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
         >
-          <div className="space-y-3">
-            <p className="text-sm text-white/70 text-center">
+          <div className="flex flex-col gap-3">
+            <p className="text-base leading-6 text-muted-foreground">
               Ingresa el código de 6 dígitos que enviamos a{" "}
-              <span className="text-white font-medium">{email}</span>
+              <span className="break-words text-foreground">{email}</span>
             </p>
             <input
               type="text"
@@ -193,49 +193,47 @@ export function LoginForm({
               required
               className={cn(
                 fieldClass,
-                "h-14 text-center text-2xl tracking-[0.5em] font-mono placeholder:text-white/30",
+                "h-16 text-3xl font-extrabold tracking-[0.3em] tabular-nums",
               )}
             />
-            {message && (
-              <p className="text-sm text-emerald-300 text-center">{message}</p>
-            )}
+            {message && <p className="text-sm">{message}</p>}
             {error && (
-              <p className="text-sm text-red-300 text-center">{error}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
             )}
           </div>
 
-          <button
-            type="submit"
-            disabled={loading || otp.length !== 6}
-            className={submitClass}
-          >
-            {loading ? (
-              <Loader2Icon className="size-5 animate-spin" />
-            ) : (
-              "Verificar y entrar"
-            )}
-          </button>
+          <div className="flex flex-col gap-3">
+            <Button
+              type="submit"
+              size="block"
+              disabled={loading || otp.length !== 6}
+            >
+              {loading ? (
+                <Loader2Icon className="size-5 animate-spin" />
+              ) : (
+                "Verificar y entrar"
+              )}
+            </Button>
 
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleBack}
-            className="h-11 rounded-xl text-white/70 hover:text-white hover:bg-white/10"
-          >
-            Cambiar RUT o correo
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="block"
+              onClick={handleBack}
+            >
+              Cambiar RUT o correo
+            </Button>
+          </div>
         </form>
       )}
 
-      <div className="text-center">
-        <p className="text-xs text-white/40">by All4Bikers Chile</p>
-      </div>
+      <p className="text-xs text-muted-foreground">by All4Bikers Chile</p>
     </div>
   );
 }
 
-const fieldClass =
-  "glass-field h-12 w-full rounded-xl px-4 text-base text-white placeholder:text-white/45 outline-none";
+const fieldClass = "field h-12 w-full px-4 text-base";
 
-const submitClass =
-  "flex h-12 w-full items-center justify-center rounded-xl bg-linear-to-b from-[#d8d6e8] to-[#a3a0b8] text-base font-semibold tracking-wide text-[#14131a] shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_10px_30px_-12px_rgb(163_160_184/0.6)] transition-all duration-200 hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/40";
+const linkClass = "text-foreground underline underline-offset-4";
