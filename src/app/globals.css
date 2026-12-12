@@ -8,20 +8,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-montserrat-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -38,6 +24,12 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-brand-sage: var(--brand-sage);
+  --color-brand-sand: var(--brand-sand);
+  --color-brand-gray: var(--brand-gray);
+  --color-negative: var(--negative);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -47,152 +39,58 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Paleta del manual de marca 2026 */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --brand-sage: #90b083;
+  /* El manual imprime #dcdaca, pero su RGB (220 210 202) y el color del PDF son este */
+  --brand-sand: #dcd2ca;
+  --brand-gray: #a6a6a6;
+  /* El manual no define un color de error; se usa solo para fallos y "no es miembro" */
+  --negative: #b3261e;
+  /* Bloques planos, sin esquinas redondeadas, como en el manual */
+  --radius: 0rem;
 
-  --color-wilier: #121c2b;
-  --color-wilier-light: #1e2f42;
-  --color-wilier-glow: rgba(18, 28, 43, 0.5);
-  --color-accent-red: #e63946;
-  --color-accent-gold: #d4af37;
+  /* Base negra, verde como color de acción */
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #141414;
+  --card-foreground: #ffffff;
+  --popover: #141414;
+  --popover-foreground: #ffffff;
+  --primary: var(--brand-sage);
+  --primary-foreground: #000000;
+  --secondary: #242424;
+  --secondary-foreground: #ffffff;
+  --muted: #242424;
+  --muted-foreground: var(--brand-gray);
+  --accent: #242424;
+  --accent-foreground: #ffffff;
+  --destructive: #ff9b92;
+  --border: #333333;
+  --input: #767676;
+  --ring: var(--brand-sage);
+  --panel: var(--brand-sage);
+  --panel-foreground: #000000;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
+/* Campos de texto */
+@utility field {
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--input);
+  outline: none;
 
-/* Glass marcado para cards principales */
-@utility glass {
-  position: relative;
-  isolation: isolate;
-  /* Brillo vidrioso encima de una base oscura: el texto blanco no se
-     pierde aunque haya luz del fondo detrás de la card */
-  background:
-    linear-gradient(
-      160deg,
-      rgb(255 255 255 / 0.1) 0%,
-      rgb(255 255 255 / 0.03) 40%,
-      rgb(255 255 255 / 0.01) 100%
-    ),
-    rgb(8 10 16 / 0.62);
-  -webkit-backdrop-filter: blur(32px) saturate(140%) brightness(0.75);
-  backdrop-filter: blur(32px) saturate(140%) brightness(0.75);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    inset 0 -1px 0 rgb(255 255 255 / 0.05),
-    0 30px 80px -20px rgb(0 0 0 / 0.75);
-
-  /* Borde degradado: claro arriba-izquierda, se desvanece abajo-derecha */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      150deg,
-      rgb(255 255 255 / 0.55) 0%,
-      rgb(255 255 255 / 0.12) 35%,
-      rgb(255 255 255 / 0.04) 65%,
-      rgb(255 255 255 / 0.18) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+  &::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
   }
-
-  @supports not (backdrop-filter: blur(1px)) {
-    background: rgb(20 22 28 / 0.92);
+  &:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 2px var(--ring);
   }
-}
-
-/* Glass suave para inputs y tiles secundarios */
-@utility glass-field {
-  background: rgb(255 255 255 / 0.06);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.18);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
-
-  &:focus-within {
-    border-color: rgb(255 255 255 / 0.4);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 0 0 3px rgb(255 255 255 / 0.15);
-  }
-
-  @supports not (backdrop-filter: blur(1px)) {
-    background: rgb(30 32 40 / 0.9);
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
   }
 }
 
@@ -200,13 +98,12 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-    font-family:
-      var(--font-montserrat-sans), ui-sans-serif, system-ui, sans-serif;
-  }
   html {
     font-family:
       var(--font-montserrat-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+  /* El manual usa solo Montserrat Medium (500) y ExtraBold (800) */
+  body {
+    @apply bg-background text-foreground font-medium;
   }
 }
