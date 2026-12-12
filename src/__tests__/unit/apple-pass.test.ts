@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_PASS_BACKGROUND,
   MEMBERSHIP_BACKGROUNDS,
+  buildApplePass,
   getPassBackground,
   generateApplePass,
 } from "@/lib/wallet/apple";
@@ -41,6 +42,45 @@ describe("getPassBackground", () => {
     } finally {
       delete MEMBERSHIP_BACKGROUNDS[name];
     }
+  });
+});
+
+describe("buildApplePass", () => {
+  const build = () =>
+    buildApplePass(
+      {
+        firstName: "Juan",
+        lastName: "Perez",
+        rut: "12345678-k",
+        clubWilierNumber: "42",
+        membershipName: "Team black",
+        qrToken: "qr-token-de-prueba",
+      },
+      { passTypeId: "pass.cl.test", teamIdentifier: "TEAMID123" },
+    ).props;
+
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it("keeps the member's serial and web service in production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://club.example.cl");
+    const props = build();
+    expect(props.serialNumber).toBe("12345678-k");
+    expect(props.webServiceURL).toBe("https://club.example.cl/api/wallet/apple");
+    expect(props.authenticationToken).toBe("qr-token-de-prueba");
+    expect(props.logoText).toBeUndefined();
+    expect(props.barcodes?.[0].message).toBe("https://club.example.cl/api/verify/qr-token-de-prueba");
+  });
+
+  it("cannot replace the real pass in preview", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("VERCEL_BRANCH_URL", "app-git-develop.vercel.app");
+    const props = build();
+    expect(props.serialNumber).toBe("preview-12345678-k");
+    expect(props.webServiceURL).toBeUndefined();
+    expect(props.authenticationToken).toBeUndefined();
+    expect(props.logoText).toBe("PREVIEW");
+    expect(props.barcodes?.[0].message).toBe("https://app-git-develop.vercel.app/api/verify/qr-token-de-prueba");
   });
 });
 
