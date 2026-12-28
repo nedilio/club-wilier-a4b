@@ -60,7 +60,7 @@ export function PassPreview({ pass, membershipName }: PassPreviewProps) {
             <div className="flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- es el mismo archivo que va dentro del pase */}
               <img
-                src={`/${PASS_LOGO_ASSET_PATH}`}
+                src={`/${background.logo ?? PASS_LOGO_ASSET_PATH}`}
                 alt=""
                 className="h-11 max-w-36 object-contain object-left"
               />

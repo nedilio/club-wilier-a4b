@@ -25,7 +25,7 @@ const SAMPLE_USER: ApplePassUser = {
   firstName: "Camila",
   lastName: "Demo",
   clubWilierNumber: "9001",
-  membershipName: "Wilier privilege club",
+  membershipName: "Wilier Privilege Club",
   qrToken: "0".repeat(64),
 };
 
