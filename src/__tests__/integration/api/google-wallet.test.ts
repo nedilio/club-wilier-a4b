@@ -12,7 +12,8 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn().mockResolvedValue(mockCookieStore),
 }));
 
-vi.mock("@/lib/wallet/google", () => ({
+vi.mock("@/lib/wallet/google", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/wallet/google")>()),
   buildGoogleWalletUrl: vi
     .fn()
     .mockResolvedValue("https://pay.google.com/gp/v/save/fake.jwt.token"),
@@ -58,11 +59,26 @@ describe("GET /api/wallet/google", () => {
     expect(res.status).toBe(403);
   });
 
+  it("returns 404 when the membership has no Google design", async () => {
+    const user = await seedUser({
+      rut: "12345678k",
+      email: "juan@test.com",
+      clubWilierNumber: "42",
+      membershipName: "Otra membresía",
+    });
+    const token = await createToken({ rut: user.rut, email: user.email });
+    mockCookieStore.get.mockReturnValue({ value: token });
+
+    const res = await GET();
+    expect(res.status).toBe(404);
+  });
+
   it("returns 503 when Google env vars are not configured", async () => {
     const user = await seedUser({
       rut: "12345678k",
       email: "juan@test.com",
       clubWilierNumber: "42",
+      membershipName: "Team Black",
     });
     const token = await createToken({ rut: user.rut, email: user.email });
     mockCookieStore.get.mockReturnValue({ value: token });
@@ -79,6 +95,7 @@ describe("GET /api/wallet/google", () => {
       rut: "12345678k",
       email: "juan@test.com",
       clubWilierNumber: "42",
+      membershipName: "Team Black",
     });
     const token = await createToken({ rut: user.rut, email: user.email });
     mockCookieStore.get.mockReturnValue({ value: token });

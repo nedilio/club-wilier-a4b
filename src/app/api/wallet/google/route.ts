@@ -2,24 +2,11 @@ import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 import { getSession } from "@/lib/auth/jwt";
-import { buildGoogleWalletUrl } from "@/lib/wallet/google";
-
-function getGoogleCreds() {
-  const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID;
-  const serviceAccountEmail = process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL;
-  const privateKeyBase64 =
-    process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_PRIVATE_KEY;
-
-  if (!issuerId || !serviceAccountEmail || !privateKeyBase64) {
-    return null;
-  }
-
-  return {
-    issuerId,
-    serviceAccountEmail,
-    privateKeyPem: Buffer.from(privateKeyBase64, "base64").toString("utf-8"),
-  };
-}
+import {
+  buildGoogleWalletUrl,
+  getGoogleCreds,
+  getGooglePassDesign,
+} from "@/lib/wallet/google";
 
 export async function GET() {
   const session = await getSession();
@@ -34,6 +21,7 @@ export async function GET() {
       lastName: schema.users.lastName,
       clubWilierNumber: schema.users.clubWilierNumber,
       qrToken: schema.users.qrToken,
+      membershipName: schema.users.membershipName,
     })
     .from(schema.users)
     .where(eq(schema.users.rut, session.rut));
@@ -42,6 +30,13 @@ export async function GET() {
     return NextResponse.json(
       { error: "Acceso restringido a socios" },
       { status: 403 },
+    );
+  }
+
+  if (!getGooglePassDesign(user.membershipName)) {
+    return NextResponse.json(
+      { error: "Tu membresía todavía no tiene pase de Google" },
+      { status: 404 },
     );
   }
 
@@ -61,6 +56,7 @@ export async function GET() {
         rut: user.rut,
         clubWilierNumber: user.clubWilierNumber,
         qrToken: user.qrToken,
+        membershipName: user.membershipName,
       },
       creds,
     );
