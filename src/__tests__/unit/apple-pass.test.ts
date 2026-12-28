@@ -2,10 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_PASS_BACKGROUND,
   MEMBERSHIP_BACKGROUNDS,
+  PASS_LOGO_ASSET_PATH,
   buildApplePass,
   getPassBackground,
   generateApplePass,
 } from "@/lib/wallet/apple";
+import { getImageBuffer } from "@/lib/server-utils";
+
+vi.mock("@/lib/server-utils", { spy: true });
 
 describe("getPassBackground", () => {
   it("uses the default background without a membership", () => {
@@ -19,13 +23,24 @@ describe("getPassBackground", () => {
   });
 
   it("uses the configured colors for the known memberships", () => {
-    expect(getPassBackground("Wilier privilege club")).toEqual(
+    expect(getPassBackground("Wilier Privilege Club")).toEqual(
       DEFAULT_PASS_BACKGROUND,
     );
-    expect(getPassBackground("Team black")).toEqual({
+    expect(getPassBackground("Team Black")).toEqual({
       image: "wallet/team-black.png",
       backgroundColor: "rgb(0, 0, 0)",
     });
+    expect(getPassBackground("Cycling Adventure")).toEqual({
+      image: "wallet/cycling-adventure.png",
+      backgroundColor: "rgb(28, 28, 26)",
+      logo: "wallet/cycling-adventure-logo.png",
+    });
+  });
+
+  it("ignores case and surrounding spaces in the membership name", () => {
+    expect(getPassBackground(" Team black ")).toBe(
+      MEMBERSHIP_BACKGROUNDS["Team Black"],
+    );
   });
 
   it("uses the mapped background for a configured membership", () => {
@@ -46,20 +61,41 @@ describe("getPassBackground", () => {
 });
 
 describe("buildApplePass", () => {
-  const build = () =>
+  const buildPass = (membershipName = "Team Black") =>
     buildApplePass(
       {
         firstName: "Juan",
         lastName: "Perez",
         rut: "12345678-k",
         clubWilierNumber: "42",
-        membershipName: "Team black",
+        membershipName,
         qrToken: "qr-token-de-prueba",
       },
       { passTypeId: "pass.cl.test", teamIdentifier: "TEAMID123" },
-    ).props;
+    );
+  const build = () => buildPass().props;
 
-  afterEach(() => { vi.unstubAllEnvs(); });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.mocked(getImageBuffer).mockClear();
+  });
+
+  it("uses the membership's own logo at every size", () => {
+    const pass = buildPass("Cycling Adventure");
+    expect(pass.files).toEqual(
+      expect.arrayContaining(["logo.png", "logo@2x.png", "logo@3x.png"]),
+    );
+    expect(getImageBuffer).toHaveBeenCalledWith(
+      "wallet/cycling-adventure-logo.png",
+    );
+    expect(getImageBuffer).not.toHaveBeenCalledWith(PASS_LOGO_ASSET_PATH);
+  });
+
+  it("keeps the All4Bikers logo for the other memberships", () => {
+    const pass = buildPass("Team Black");
+    expect(pass.files).not.toContain("logo@3x.png");
+    expect(getImageBuffer).toHaveBeenCalledWith(PASS_LOGO_ASSET_PATH);
+  });
 
   it("keeps the member's serial and web service in production", () => {
     vi.stubEnv("VERCEL_ENV", "production");
