@@ -83,7 +83,15 @@ describe("WalletButtons", () => {
       ).not.toBeInTheDocument();
     });
 
-    // Google Wallet sigue deshabilitado: sin link y con aviso "En construcción".
+    it("links to /api/wallet/google when enabled", async () => {
+      render(<WalletButtons googleEnabled />);
+      expect(
+        await screen.findByRole("link", { name: GOOGLE_BADGE }),
+      ).toHaveAttribute("href", "/api/wallet/google");
+      expect(screen.queryByText(/en construcción/i)).not.toBeInTheDocument();
+    });
+
+    // Sin habilitar: sin link y con aviso "En construcción".
     it("Google Wallet badge is disabled and not a link", async () => {
       render(<WalletButtons />);
       await waitFor(() => {

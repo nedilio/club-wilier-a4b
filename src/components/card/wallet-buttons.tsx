@@ -14,7 +14,25 @@ async function detectPlatform(): Promise<Platform> {
   return "both";
 }
 
-export function WalletButtons() {
+/** Badge oficial de Google: no modificar (brand guidelines). */
+function GoogleWalletBadge() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/wallet/google-wallet-badge-es419.svg"
+      alt="Agregar a la Billetera de Google"
+      width={239}
+      height={55}
+      className="h-12 w-auto"
+    />
+  );
+}
+
+interface WalletButtonsProps {
+  googleEnabled?: boolean;
+}
+
+export function WalletButtons({ googleEnabled = false }: WalletButtonsProps) {
   const [platform, setPlatform] = useState<Platform>(null);
 
   useEffect(() => {
@@ -40,25 +58,21 @@ export function WalletButtons() {
         </a>
       )}
 
-      {(platform === "google" || platform === "both") && (
-        // Deshabilitado hasta habilitar /api/wallet/google
-        <div className="flex flex-col items-center gap-2">
-          <div aria-disabled="true" className="pointer-events-none opacity-50">
-            {/* Badge oficial de Google: no modificar (brand guidelines) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/wallet/google-wallet-badge-es419.svg"
-              alt="Agregar a la Billetera de Google"
-              width={239}
-              height={55}
-              className="h-12 w-auto"
-            />
+      {(platform === "google" || platform === "both") &&
+        (googleEnabled ? (
+          <a href="/api/wallet/google" className="block">
+            <GoogleWalletBadge />
+          </a>
+        ) : (
+          <div className="flex flex-col items-center gap-2">
+            <div aria-disabled="true" className="pointer-events-none opacity-50">
+              <GoogleWalletBadge />
+            </div>
+            <span className="text-xs text-muted-foreground">
+              En construcción
+            </span>
           </div>
-          <span className="text-xs text-muted-foreground">
-            En construcción
-          </span>
-        </div>
-      )}
+        ))}
     </div>
   );
 }

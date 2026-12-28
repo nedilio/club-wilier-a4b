@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { getSession } from "@/lib/auth/jwt";
 import { CardView } from "@/components/card/card-view";
 import { authorizeNotifications } from "@/lib/auth/admin";
+import { canSaveGooglePass } from "@/lib/wallet/google";
 
 const getCardUser = cache(async () => {
   const session = await getSession();
@@ -46,5 +47,11 @@ export default async function CardPage() {
 
   const { authorized: isAdmin } = await authorizeNotifications();
 
-  return <CardView user={user} isAdmin={isAdmin} />;
+  return (
+    <CardView
+      user={user}
+      isAdmin={isAdmin}
+      googleWalletEnabled={canSaveGooglePass(user.membershipName)}
+    />
+  );
 }

@@ -12,7 +12,8 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn().mockResolvedValue(mockCookieStore),
 }));
 
-vi.mock("@/lib/wallet/google", () => ({
+vi.mock("@/lib/wallet/google", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/wallet/google")>()),
   buildGoogleWalletUrl: vi
     .fn()
     .mockResolvedValue("https://pay.google.com/gp/v/save/fake.jwt.token"),
@@ -24,6 +25,7 @@ const GOOGLE_ENV_VARS = [
   "GOOGLE_WALLET_ISSUER_ID",
   "GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL",
   "GOOGLE_WALLET_SERVICE_ACCOUNT_PRIVATE_KEY",
+  "GOOGLE_WALLET_ENABLED",
 ] as const;
 
 afterEach(async () => {
@@ -58,11 +60,26 @@ describe("GET /api/wallet/google", () => {
     expect(res.status).toBe(403);
   });
 
+  it("returns 404 when the membership has no Google design", async () => {
+    const user = await seedUser({
+      rut: "12345678k",
+      email: "juan@test.com",
+      clubWilierNumber: "42",
+      membershipName: "Otra membresía",
+    });
+    const token = await createToken({ rut: user.rut, email: user.email });
+    mockCookieStore.get.mockReturnValue({ value: token });
+
+    const res = await GET();
+    expect(res.status).toBe(404);
+  });
+
   it("returns 503 when Google env vars are not configured", async () => {
     const user = await seedUser({
       rut: "12345678k",
       email: "juan@test.com",
       clubWilierNumber: "42",
+      membershipName: "Team Black",
     });
     const token = await createToken({ rut: user.rut, email: user.email });
     mockCookieStore.get.mockReturnValue({ value: token });
@@ -79,6 +96,7 @@ describe("GET /api/wallet/google", () => {
       rut: "12345678k",
       email: "juan@test.com",
       clubWilierNumber: "42",
+      membershipName: "Team Black",
     });
     const token = await createToken({ rut: user.rut, email: user.email });
     mockCookieStore.get.mockReturnValue({ value: token });
@@ -90,6 +108,10 @@ describe("GET /api/wallet/google", () => {
     process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_PRIVATE_KEY =
       Buffer.from("fake-key").toString("base64");
 
+    // Las credenciales solas no bastan
+    expect((await GET()).status).toBe(503);
+
+    process.env.GOOGLE_WALLET_ENABLED = "true";
     const res = await GET();
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(
