@@ -25,6 +25,7 @@ const GOOGLE_ENV_VARS = [
   "GOOGLE_WALLET_ISSUER_ID",
   "GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL",
   "GOOGLE_WALLET_SERVICE_ACCOUNT_PRIVATE_KEY",
+  "GOOGLE_WALLET_ENABLED",
 ] as const;
 
 afterEach(async () => {
@@ -107,6 +108,10 @@ describe("GET /api/wallet/google", () => {
     process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_PRIVATE_KEY =
       Buffer.from("fake-key").toString("base64");
 
+    // Las credenciales solas no bastan
+    expect((await GET()).status).toBe(503);
+
+    process.env.GOOGLE_WALLET_ENABLED = "true";
     const res = await GET();
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(

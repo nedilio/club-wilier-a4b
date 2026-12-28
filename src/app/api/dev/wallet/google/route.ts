@@ -34,17 +34,25 @@ export async function GET(request: NextRequest) {
   return NextResponse.redirect(await buildGoogleWalletUrl(user, creds), 302);
 }
 
-/** Crea o actualiza en Google las clases de prueba. */
+/**
+ * Crea o actualiza en Google las clases de prueba. Con `?environment=production`
+ * lo hace con las reales: sus imágenes ya deben estar publicadas.
+ */
 export async function POST(request: NextRequest) {
   if (!isSimulatorAllowed(request.headers)) return notFound();
 
   const creds = getGoogleCreds();
   if (!creds) return missingCreds();
 
+  const environment = request.nextUrl.searchParams.get("environment") ?? "preview";
+  if (environment !== "preview" && environment !== "production") {
+    return fail("El ambiente debe ser preview o production", 400);
+  }
+
   try {
     return NextResponse.json({
       success: true,
-      classes: await syncLoyaltyClasses(creds),
+      classes: await syncLoyaltyClasses(creds, environment),
     });
   } catch (error) {
     return fail(error instanceof Error ? error.message : "Error de Google", 502);

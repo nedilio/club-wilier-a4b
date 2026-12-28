@@ -1,7 +1,7 @@
 import { SignJWT } from "jose";
 import { createPrivateKey } from "node:crypto";
 import { maskRut } from "@/lib/auth/rut";
-import { getAppUrl, isProduction } from "@/lib/env";
+import { getAppUrl, isGoogleWalletEnabled, isProduction } from "@/lib/env";
 
 const GOOGLE_WALLET_SAVE_URL = "https://pay.google.com/gp/v/save";
 const GOOGLE_WALLET_API_URL =
@@ -14,7 +14,7 @@ const GOOGLE_WALLET_SCOPE =
  * Google descarga las imágenes desde sus servidores, así que la URL debe ser
  * pública: no sirven `localhost` ni un preview protegido.
  */
-const DEFAULT_ASSETS_URL = "https://club-wilier-a4b.vercel.app";
+const DEFAULT_ASSETS_URL = "https://club.all4bikers.cl";
 
 export interface GoogleWalletUser {
   firstName: string;
@@ -88,13 +88,32 @@ export function getGoogleCreds(): GoogleCreds | null {
   };
 }
 
+/** Si el socio puede guardar su pase: botón encendido, diseño y credenciales. */
+export function canSaveGooglePass(membershipName: string | null) {
+  return (
+    isGoogleWalletEnabled() &&
+    getGooglePassDesign(membershipName) !== null &&
+    getGoogleCreds() !== null
+  );
+}
+
+export type GoogleWalletEnvironment = "production" | "preview";
+
 /** Local y preview comparten clases de prueba; solo producción usa las reales. */
-const environmentSuffix = () => (isProduction() ? "production" : "preview");
+const currentEnvironment = (): GoogleWalletEnvironment =>
+  isProduction() ? "production" : "preview";
 
-const getClassId = (design: GooglePassDesign, issuerId: string) =>
-  `${issuerId}.clubwilier_${design.slug}_${environmentSuffix()}`;
+const getClassId = (
+  design: GooglePassDesign,
+  issuerId: string,
+  environment: GoogleWalletEnvironment,
+) => `${issuerId}.clubwilier_${design.slug}_${environment}`;
 
-export function buildLoyaltyClass(design: GooglePassDesign, issuerId: string) {
+export function buildLoyaltyClass(
+  design: GooglePassDesign,
+  issuerId: string,
+  environment = currentEnvironment(),
+) {
   const assetsUrl = (
     process.env.GOOGLE_WALLET_ASSETS_URL || DEFAULT_ASSETS_URL
   ).replace(/\/$/, "");
@@ -106,7 +125,7 @@ export function buildLoyaltyClass(design: GooglePassDesign, issuerId: string) {
   });
 
   return {
-    id: getClassId(design, issuerId),
+    id: getClassId(design, issuerId, environment),
     issuerName: "All4Bikers",
     programName: design.programName,
     programLogo: image(design.logo, `Logo ${design.programName}`),
@@ -129,10 +148,11 @@ export function buildLoyaltyObject(
   }
   // La membresía va en el id: si el socio cambia de plan, recibe otro pase.
   const safeRut = user.rut.replace(/[^a-zA-Z0-9]/g, "_");
+  const environment = currentEnvironment();
 
   return {
-    id: `${issuerId}.clubwilier_${environmentSuffix()}_${design.slug}_${safeRut}`,
-    classId: getClassId(design, issuerId),
+    id: `${issuerId}.clubwilier_${environment}_${design.slug}_${safeRut}`,
+    classId: getClassId(design, issuerId, environment),
     state: "ACTIVE",
     accountId: `#${user.clubWilierNumber}`,
     accountName: `${user.firstName} ${user.lastName}`.toUpperCase(),
@@ -196,7 +216,10 @@ async function getAccessToken(creds: GoogleCreds): Promise<string> {
  * Crea o actualiza en Google la clase de cada membresía. Hay que correrlo al
  * cambiar un diseño, porque los enlaces solo llevan los datos del socio.
  */
-export async function syncLoyaltyClasses(creds: GoogleCreds) {
+export async function syncLoyaltyClasses(
+  creds: GoogleCreds,
+  environment = currentEnvironment(),
+) {
   const token = await getAccessToken(creds);
   const request = (path: string, method: string, body?: unknown) =>
     fetch(`${GOOGLE_WALLET_API_URL}/loyaltyClass${path}`, {
@@ -210,7 +233,11 @@ export async function syncLoyaltyClasses(creds: GoogleCreds) {
 
   const results: { id: string; reviewStatus: string }[] = [];
   for (const design of Object.values(GOOGLE_PASS_DESIGNS)) {
-    const loyaltyClass = buildLoyaltyClass(design, creds.issuerId);
+    const loyaltyClass = buildLoyaltyClass(
+      design,
+      creds.issuerId,
+      environment,
+    );
     const current = await request(`/${loyaltyClass.id}`, "GET");
     if (!current.ok && current.status !== 404) {
       throw new Error(`Google Wallet ${current.status}: ${await current.text()}`);

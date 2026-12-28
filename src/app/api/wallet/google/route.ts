@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 import { getSession } from "@/lib/auth/jwt";
+import { isGoogleWalletEnabled } from "@/lib/env";
 import {
   buildGoogleWalletUrl,
   getGoogleCreds,
@@ -41,7 +42,7 @@ export async function GET() {
   }
 
   const creds = getGoogleCreds();
-  if (!creds) {
+  if (!isGoogleWalletEnabled() || !creds) {
     return NextResponse.json(
       { error: "Servicio de wallet no configurado" },
       { status: 503 },

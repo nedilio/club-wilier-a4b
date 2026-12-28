@@ -18,9 +18,14 @@ interface User {
 interface CardViewProps {
   user: User;
   isAdmin: boolean;
+  googleWalletEnabled: boolean;
 }
 
-export function CardView({ user, isAdmin }: CardViewProps) {
+export function CardView({
+  user,
+  isAdmin,
+  googleWalletEnabled,
+}: CardViewProps) {
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -45,7 +50,7 @@ export function CardView({ user, isAdmin }: CardViewProps) {
           rut={user.rut}
           clubWilierNumber={user.clubWilierNumber}
         />
-        {isMember && <WalletButtons />}
+        {isMember && <WalletButtons googleEnabled={googleWalletEnabled} />}
         {!isMember && (
           <div className="bg-panel px-5 py-4 text-panel-foreground">
             <p className="text-base font-extrabold">

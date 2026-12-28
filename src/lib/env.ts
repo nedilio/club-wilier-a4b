@@ -30,3 +30,12 @@ export function canSendApplePush() {
   if (isPreview()) return false;
   return isProduction() || process.env.APPLE_PUSH_ENABLED === "true";
 }
+
+/**
+ * Muestra el botón de Google Wallet. Se enciende a mano con
+ * `GOOGLE_WALLET_ENABLED=true` cuando las clases del ambiente ya existen en
+ * Google; las credenciales por sí solas no bastan.
+ */
+export function isGoogleWalletEnabled() {
+  return process.env.GOOGLE_WALLET_ENABLED === "true";
+}

@@ -6,6 +6,7 @@ import {
   GOOGLE_PASS_DESIGNS,
   buildGoogleWalletUrl,
   buildLoyaltyClass,
+  canSaveGooglePass,
   getGooglePassDesign,
   syncLoyaltyClasses,
 } from "@/lib/wallet/google";
@@ -48,6 +49,20 @@ describe("getGooglePassDesign", () => {
     expect(getGooglePassDesign(" team BLACK ")?.slug).toBe("team_black");
     expect(getGooglePassDesign("Otra")).toBeNull();
     expect(getGooglePassDesign(null)).toBeNull();
+  });
+});
+
+describe("canSaveGooglePass", () => {
+  it("needs the switch, credentials and a design", () => {
+    vi.stubEnv("GOOGLE_WALLET_ISSUER_ID", "3388");
+    vi.stubEnv("GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL", "a@b.c");
+    vi.stubEnv("GOOGLE_WALLET_SERVICE_ACCOUNT_PRIVATE_KEY", "a2V5");
+    expect(canSaveGooglePass("Team Black")).toBe(false);
+    vi.stubEnv("GOOGLE_WALLET_ENABLED", "true");
+    expect(canSaveGooglePass("Team Black")).toBe(true);
+    expect(canSaveGooglePass("Wilier Privilege Club")).toBe(false);
+    vi.stubEnv("GOOGLE_WALLET_ISSUER_ID", "");
+    expect(canSaveGooglePass("Team Black")).toBe(false);
   });
 });
 
@@ -117,6 +132,19 @@ describe("syncLoyaltyClasses", () => {
 
     expect(await syncLoyaltyClasses(creds)).toHaveLength(2);
     expect(calls).toEqual(["GET", "POST", "GET", "PATCH"]);
+  });
+
+  it("can target production classes from local", async () => {
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url.includes("oauth2")) return Response.json({ access_token: "t" });
+      if (init.method === "GET") return new Response("{}", { status: 404 });
+      return Response.json(JSON.parse(init.body as string));
+    });
+    const ids = (await syncLoyaltyClasses(creds, "production")).map((c) => c.id);
+    expect(ids).toEqual([
+      "3388.clubwilier_team_black_production",
+      "3388.clubwilier_cycling_adventure_production",
+    ]);
   });
 
   it("stops when Google rejects a request", async () => {
