@@ -9,21 +9,21 @@ export const DEMO_MEMBERS = [
     firstName: "Camila",
     lastName: "Demo Privilege",
     clubWilierNumber: "9001",
-    membershipName: "Wilier privilege club",
+    membershipName: "Wilier Privilege Club",
   },
   {
     rut: "99999902-6",
     firstName: "Tomás",
     lastName: "Demo Privilege",
     clubWilierNumber: "9002",
-    membershipName: "Wilier privilege club",
+    membershipName: "Wilier Privilege Club",
   },
   {
     rut: "99999903-4",
     firstName: "Valentina",
     lastName: "Demo Black",
     clubWilierNumber: "9003",
-    membershipName: "Team black",
+    membershipName: "Team Black",
   },
   {
     rut: "99999904-2",
@@ -31,6 +31,13 @@ export const DEMO_MEMBERS = [
     lastName: "Demo Sin Club",
     clubWilierNumber: null,
     membershipName: null,
+  },
+  {
+    rut: "99999905-0",
+    firstName: "Martina",
+    lastName: "Demo Cycling",
+    clubWilierNumber: "9005",
+    membershipName: "Cycling Adventure",
   },
 ];
 
