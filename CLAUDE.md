@@ -44,6 +44,7 @@ SEED_DATABASE_URL=... pnpm db:seed   # fictitious members; refuses if the DB has
 | BSale | yes | never called | yes |
 | Apple pushes | real | simulated | simulated unless `APPLE_PUSH_ENABLED=true` |
 | Apple pass | serial = RUT | serial `preview-<rut>`, no web service | serial = RUT |
+| Google pass | `_production` classes | `_preview` classes | `_preview` classes |
 
 - The differences go through `src/lib/env.ts`. Use its helpers instead of reading `VERCEL_ENV` directly.
 - `vercel-build` runs `drizzle-kit migrate` only for `develop`. Production migrations are manual.
@@ -64,7 +65,7 @@ SEED_DATABASE_URL=... pnpm db:seed   # fictitious members; refuses if the DB has
 
 **Wallet**:
 - Apple: `lib/wallet/apple.ts` builds `.pkpass` files with `passkit-generator`, using images from `public/` (`getImageBuffer`). `app/api/wallet/apple/v1/**` implements Apple's PassKit web service protocol: device registration, fetching updated passes, and logging. Those routes authenticate with the `ApplePass <token>` header, where the token is the user's `qrToken`. Certificates and keys come from `APPLE_*` env vars.
-- Google: `lib/wallet/google.ts` produces a signed save-to-wallet JWT from the `GOOGLE_WALLET_*` service-account env vars. The button in the UI is currently disabled.
+- Google: `lib/wallet/google.ts` holds one design per membership (`GOOGLE_PASS_DESIGNS`) and signs a save-to-wallet JWT with the `GOOGLE_WALLET_*` service-account env vars. The JWT only carries the member's object, so its class must already exist in Google: `syncLoyaltyClasses` creates or updates them (locally, `POST /api/dev/wallet/google`; `GET` on the same route redirects to the save link). Class images are fetched by Google from `GOOGLE_WALLET_ASSETS_URL` (default: the production site), so they must be public. The issuer account is shared with other brands. The button in the UI is currently disabled.
 
 **QR verification**: the QR on the card points to `/api/verify/[qrToken]`, a public route that redirects to the `/verify` page with the RUT and membership in the query string.
 
