@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = preview ] && [ \"$VERCEL_GIT_COMMIT_REF\" = develop ]; then drizzle-kit migrate; fi && next build",
     "start": "next start",
     "start:clean": "next build && next start",
     "lint": "eslint",
+    "db:seed": "node scripts/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:notifications": "vitest run --config vitest.notifications.config.ts",

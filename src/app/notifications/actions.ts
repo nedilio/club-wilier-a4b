@@ -40,7 +40,10 @@ export async function sendPushNotification(
 
   return {
     success: true,
-    message: `Notificacion enviada a ${result.sentCount} dispositivo(s).`,
+    message:
+      result.environment === "simulated"
+        ? `Envío simulado: en producción habría llegado a ${result.sentCount} dispositivo(s).`
+        : `Notificacion enviada a ${result.sentCount} dispositivo(s).`,
     error: "",
   };
 }

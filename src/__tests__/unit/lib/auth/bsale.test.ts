@@ -28,6 +28,18 @@ describe("getClientByRut", () => {
     vi.restoreAllMocks();
   });
 
+  it("never calls BSale in preview", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("VERCEL_ENV", "preview");
+    try {
+      expect(await getClientByRut("12345678-k")).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("returns the first client on a successful response", async () => {
     const client = makeClient();
     vi.stubGlobal(

@@ -1,3 +1,5 @@
+import { isPreview } from "@/lib/env";
+
 const BSALE_BASE_URL = "https://api.bsale.io/v1";
 const BSALE_ACCESS_TOKEN = process.env.BSALE_ACCESS_TOKEN;
 
@@ -39,6 +41,10 @@ export async function getClientByRut(
   rut: string,
   expandAttributes: boolean = true,
 ): Promise<BSaleClient | null> {
+  // En preview solo existen los socios ficticios de la base de datos: no se
+  // consultan datos de clientes reales.
+  if (isPreview()) return null;
+
   const params = new URLSearchParams({
     code: rut,
     expand: expandAttributes ? "[attributes]" : "",

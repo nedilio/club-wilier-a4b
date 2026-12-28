@@ -23,6 +23,7 @@ pnpm test:notifications      # notification/push tests only; fully mocked, no DB
 pnpm test:e2e                # playwright (starts `pnpm dev` itself; :3000 must be free)
 pnpm drizzle-kit generate    # create a migration in src/db/migrations from schema.ts changes
 pnpm drizzle-kit migrate     # apply migrations to DATABASE_URL
+SEED_DATABASE_URL=... pnpm db:seed   # fictitious members; refuses if the DB has any other user
 ```
 
 ### Test environment
@@ -31,6 +32,26 @@ pnpm drizzle-kit migrate     # apply migrations to DATABASE_URL
 - `src/__tests__/global-setup.ts` runs `drizzle-kit push --force` against the test DB before every run. Without `DATABASE_URL_TEST` it only warns, and integration tests then fail.
 - Test files run serially (`fileParallelism: false`) because they share one DB. Use `src/__tests__/helpers/db.ts` (`cleanDb`, `seedUser`, `seedOtpForTest`, `seedSession`); e2e tests import the same helpers.
 - Default vitest environment is `node`. Component tests opt into `happy-dom` per file.
+
+### Environments and branches
+
+`feat/*` → PR to `develop` (client review) → PR to `main` (production).
+
+| | Production (`main`) | Preview (`develop`, `feat/*`) | Local |
+|---|---|---|---|
+| Neon branch | `production` | `preview`, fictitious members only | `dev` (`test` for the test suite) |
+| App URL | `NEXT_PUBLIC_APP_URL` | `VERCEL_BRANCH_URL` | `NEXT_PUBLIC_APP_URL` |
+| BSale | yes | never called | yes |
+| Apple pushes | real | simulated | simulated unless `APPLE_PUSH_ENABLED=true` |
+| Apple pass | serial = RUT | serial `preview-<rut>`, no web service | serial = RUT |
+
+- The differences go through `src/lib/env.ts`. Use its helpers instead of reading `VERCEL_ENV` directly.
+- `vercel-build` runs `drizzle-kit migrate` only for `develop`. Production migrations are manual.
+- Never point Preview variables in Vercel at production resources.
+
+### Local Wallet simulator
+
+`http://localhost:3000/dev/wallet` draws the real pass (`buildApplePass`), downloads the signed `.pkpass`, and acts as an iPhone against the PassKit routes. It only answers in `next dev` on localhost: builds and tunnels get a 404 (`isSimulatorAllowed`).
 
 ## Architecture
 

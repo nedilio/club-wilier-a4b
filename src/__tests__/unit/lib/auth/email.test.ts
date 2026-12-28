@@ -26,6 +26,17 @@ describe("sendOtpEmail", () => {
     expect(args[0].subject).toBe("Tu código de acceso - Club All4bikers");
   });
 
+  it("marks the subject in preview", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    try {
+      await sendOtpEmail({ to: "user@test.com", name: "Carlos", otp: "123456" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    expect(mockEmailsSend.mock.calls[0][0].subject).toMatch(/^\[Preview\] /);
+  });
+
   it("includes the OTP code in the html body", async () => {
     await sendOtpEmail({ to: "user@test.com", name: "Carlos", otp: "987654" });
 
