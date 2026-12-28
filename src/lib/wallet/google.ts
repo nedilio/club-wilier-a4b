@@ -58,6 +58,13 @@ export const GOOGLE_PASS_DESIGNS: Record<string, GooglePassDesign> = {
     logo: "wallet/google/cycling-adventure-logo.png",
     hero: "wallet/google/cycling-adventure-hero.png",
   },
+  "Wilier Privilege Club": {
+    slug: "wilier_privilege",
+    programName: "Wilier Privilege Club",
+    hexBackgroundColor: "#121c2b",
+    logo: "wallet/google/wilier-privilege-logo.png",
+    hero: "wallet/google/wilier-privilege-hero.png",
+  },
 };
 
 const normalizeName = (name: string) => name.trim().toLowerCase();

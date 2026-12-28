@@ -60,7 +60,8 @@ describe("canSaveGooglePass", () => {
     expect(canSaveGooglePass("Team Black")).toBe(false);
     vi.stubEnv("GOOGLE_WALLET_ENABLED", "true");
     expect(canSaveGooglePass("Team Black")).toBe(true);
-    expect(canSaveGooglePass("Wilier Privilege Club")).toBe(false);
+    expect(canSaveGooglePass("Wilier Privilege Club")).toBe(true);
+    expect(canSaveGooglePass("Otra")).toBe(false);
     vi.stubEnv("GOOGLE_WALLET_ISSUER_ID", "");
     expect(canSaveGooglePass("Team Black")).toBe(false);
   });
@@ -130,8 +131,8 @@ describe("syncLoyaltyClasses", () => {
       return Response.json({ id, reviewStatus: "approved" });
     });
 
-    expect(await syncLoyaltyClasses(creds)).toHaveLength(2);
-    expect(calls).toEqual(["GET", "POST", "GET", "PATCH"]);
+    expect(await syncLoyaltyClasses(creds)).toHaveLength(3);
+    expect(calls).toEqual(["GET", "POST", "GET", "PATCH", "GET", "PATCH"]);
   });
 
   it("can target production classes from local", async () => {
@@ -144,6 +145,7 @@ describe("syncLoyaltyClasses", () => {
     expect(ids).toEqual([
       "3388.clubwilier_team_black_production",
       "3388.clubwilier_cycling_adventure_production",
+      "3388.clubwilier_wilier_privilege_production",
     ]);
   });
 
